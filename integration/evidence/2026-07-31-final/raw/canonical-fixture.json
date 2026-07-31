@@ -1,0 +1,205 @@
+{
+  "command": [
+    "/home/evalstate/source/fast-agent/.venv/bin/python",
+    "/home/evalstate/source/discover-testing/integration/shared/modern_fixture.py",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "46849",
+    "--endpoint",
+    "/mcp"
+  ],
+  "discover": {
+    "acknowledged_filter": null,
+    "content_type": "application/json; charset=utf-8",
+    "eof": false,
+    "first_ack": null,
+    "messages": [
+      {
+        "id": "probe-discover-1",
+        "jsonrpc": "2.0",
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "discover-testing-fixture",
+              "version": "2026-07-28"
+            }
+          },
+          "cacheScope": "public",
+          "capabilities": {},
+          "resultType": "complete",
+          "supportedVersions": [
+            "2026-07-28"
+          ],
+          "ttlMs": 0
+        }
+      }
+    ],
+    "method": "server/discover",
+    "observation_window_expired": false,
+    "observed_ms": 2,
+    "reason": "OK",
+    "remains_open": false,
+    "request": {
+      "id": "probe-discover-1",
+      "jsonrpc": "2.0",
+      "method": "server/discover",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/clientCapabilities": {},
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "discover-testing-raw-probe",
+            "version": "1.0.0"
+          },
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+        }
+      }
+    },
+    "request_headers": {
+      "Accept": "application/json, text/event-stream",
+      "Content-Length": "285",
+      "Content-Type": "application/json",
+      "Host": "127.0.0.1:46849",
+      "MCP-Protocol-Version": "2026-07-28",
+      "Mcp-Method": "server/discover",
+      "User-Agent": "discover-testing-raw-probe/1"
+    },
+    "response_body_complete": true,
+    "response_headers": {
+      "cache-control": "no-store",
+      "connection": "close",
+      "content-length": "267",
+      "content-type": "application/json; charset=utf-8",
+      "date": "Fri, 31 Jul 2026 14:42:37 GMT",
+      "server": "BaseHTTP/0.6 Python/3.14.4"
+    },
+    "status": 200,
+    "terminal_elapsed_ms": 2,
+    "terminal_error": null,
+    "terminal_response": {
+      "id": "probe-discover-1",
+      "jsonrpc": "2.0",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "discover-testing-fixture",
+            "version": "2026-07-28"
+          }
+        },
+        "cacheScope": "public",
+        "capabilities": {},
+        "resultType": "complete",
+        "supportedVersions": [
+          "2026-07-28"
+        ],
+        "ttlMs": 0
+      }
+    },
+    "terminal_result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "discover-testing-fixture",
+          "version": "2026-07-28"
+        }
+      },
+      "cacheScope": "public",
+      "capabilities": {},
+      "resultType": "complete",
+      "supportedVersions": [
+        "2026-07-28"
+      ],
+      "ttlMs": 0
+    },
+    "url": "http://127.0.0.1:46849/mcp"
+  },
+  "failures": [],
+  "listen": {
+    "acknowledged_filter": null,
+    "content_type": "application/json; charset=utf-8",
+    "eof": false,
+    "first_ack": null,
+    "messages": [
+      {
+        "error": {
+          "code": -32601,
+          "message": "Method not found"
+        },
+        "id": "probe-listen-1",
+        "jsonrpc": "2.0"
+      }
+    ],
+    "method": "subscriptions/listen",
+    "observation_window_expired": false,
+    "observed_ms": 1,
+    "reason": "Not Found",
+    "remains_open": false,
+    "request": {
+      "id": "probe-listen-1",
+      "jsonrpc": "2.0",
+      "method": "subscriptions/listen",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/clientCapabilities": {},
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "discover-testing-raw-probe",
+            "version": "1.0.0"
+          },
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+        },
+        "notifications": {
+          "promptsListChanged": true,
+          "resourceSubscriptions": [
+            "file:///not-supported-by-empty-server"
+          ],
+          "resourcesListChanged": true,
+          "toolsListChanged": true
+        }
+      }
+    },
+    "request_headers": {
+      "Accept": "application/json, text/event-stream",
+      "Content-Length": "450",
+      "Content-Type": "application/json",
+      "Host": "127.0.0.1:46849",
+      "MCP-Protocol-Version": "2026-07-28",
+      "Mcp-Method": "subscriptions/listen",
+      "User-Agent": "discover-testing-raw-probe/1"
+    },
+    "response_body_complete": true,
+    "response_headers": {
+      "cache-control": "no-store",
+      "connection": "close",
+      "content-length": "92",
+      "content-type": "application/json; charset=utf-8",
+      "date": "Fri, 31 Jul 2026 14:42:37 GMT",
+      "server": "BaseHTTP/0.6 Python/3.14.4"
+    },
+    "status": 404,
+    "terminal_elapsed_ms": 1,
+    "terminal_error": {
+      "code": -32601,
+      "message": "Method not found"
+    },
+    "terminal_response": {
+      "error": {
+        "code": -32601,
+        "message": "Method not found"
+      },
+      "id": "probe-listen-1",
+      "jsonrpc": "2.0"
+    },
+    "terminal_result": null,
+    "url": "http://127.0.0.1:46849/mcp"
+  },
+  "listen_attempted": true,
+  "name": "canonical-fixture",
+  "passed": true,
+  "port": 46849,
+  "process": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "profile": "canonical-404",
+  "url": "http://127.0.0.1:46849/mcp"
+}

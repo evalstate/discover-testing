@@ -1,0 +1,1 @@
+{"protocolVersion":"2026-07-28","url":"http://127.0.0.1:18882/mcp","requestedFilter":{"toolsListChanged":true,"promptsListChanged":true,"resourcesListChanged":true},"connected":true,"ack":true,"honoredFilter":{},"honoredFilterIsEmpty":true,"streamLiveness":{"observedForMs":350,"remainedOpen":true,"closeCause":null},"error":null,"cleanupError":null,"elapsedMs":427}

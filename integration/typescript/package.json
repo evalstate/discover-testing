@@ -1,0 +1,23 @@
+{
+  "name": "mcp-2026-07-28-listen-integration",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Live Streamable HTTP subscriptions/listen probe for MCP 2026-07-28",
+  "packageManager": "pnpm@11.10.0",
+  "scripts": {
+    "server": "tsx server.ts",
+    "probe": "tsx probe.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "link:/home/evalstate/reference/typescript-sdk/packages/client",
+    "@modelcontextprotocol/node": "link:/home/evalstate/reference/typescript-sdk/packages/middleware/node",
+    "@modelcontextprotocol/server": "link:/home/evalstate/reference/typescript-sdk/packages/server"
+  },
+  "devDependencies": {
+    "@types/node": "link:/home/evalstate/reference/typescript-sdk/node_modules/@types/node",
+    "tsx": "link:/home/evalstate/reference/typescript-sdk/node_modules/tsx",
+    "typescript": "link:/home/evalstate/reference/typescript-sdk/node_modules/typescript"
+  }
+}

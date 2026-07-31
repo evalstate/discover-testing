@@ -1,0 +1,283 @@
+{
+  "go-client-to-go-empty-immediate": {
+    "exit_code": 0,
+    "observation": {
+      "close": {
+        "ok": true
+      },
+      "connect": {
+        "capabilities": {},
+        "ok": true,
+        "protocol_version": "2026-07-28",
+        "server_name": "empty-capabilities-streamable-http",
+        "server_version": "2026-07-28"
+      },
+      "endpoint": "http://127.0.0.1:18883/mcp",
+      "follow_up_list_tools": {
+        "ok": true
+      },
+      "listen": {
+        "ack_observed": true,
+        "agreed_notifications": {},
+        "completion_observed": true,
+        "expected_lifecycle": "immediate",
+        "observation_window_ms": 350,
+        "remained_open_through_window": false,
+        "requested_by_auto_listen": "ResourceListChangedHandler",
+        "response_content_type": "text/event-stream",
+        "response_status": 200,
+        "subscription_id": 2
+      }
+    }
+  },
+  "go-client-to-python-no-listen": {
+    "exit_code": 1,
+    "observation": {
+      "close": {
+        "ok": true
+      },
+      "connect": {
+        "capabilities": {},
+        "ok": true,
+        "protocol_version": "2026-07-28",
+        "server_name": "native-lowlevel-no-listen",
+        "server_version": "2026-07-28-test"
+      },
+      "endpoint": "http://127.0.0.1:18881/mcp",
+      "follow_up_list_tools": {
+        "error": "connection closed: calling \"tools/list\": client is closing: sending \"subscriptions/listen\": failed to connect (session ID: ): session not found",
+        "ok": false
+      },
+      "listen": {
+        "ack_observed": false,
+        "completion_error": "acknowledgement not received within 500ms",
+        "completion_observed": false,
+        "expected_lifecycle": "immediate",
+        "observation_window_ms": 350,
+        "remained_open_through_window": false,
+        "requested_by_auto_listen": "ResourceListChangedHandler",
+        "response_content_type": "application/json",
+        "response_status": 404
+      }
+    }
+  },
+  "go-client-to-typescript-empty-open": {
+    "exit_code": 0,
+    "observation": {
+      "close": {
+        "ok": true
+      },
+      "connect": {
+        "capabilities": {
+          "tools": {}
+        },
+        "ok": true,
+        "protocol_version": "2026-07-28",
+        "server_name": "empty-notification-capabilities-listen-server",
+        "server_version": "0.1.0"
+      },
+      "endpoint": "http://127.0.0.1:18882/mcp",
+      "follow_up_list_tools": {
+        "ok": true
+      },
+      "listen": {
+        "ack_observed": true,
+        "agreed_notifications": {},
+        "completion_observed": false,
+        "expected_lifecycle": "retained",
+        "observation_window_ms": 350,
+        "remained_open_through_window": true,
+        "requested_by_auto_listen": "ResourceListChangedHandler",
+        "response_content_type": "text/event-stream",
+        "response_status": 200,
+        "subscription_id": 2
+      }
+    }
+  },
+  "python-client-to-go-empty-immediate": {
+    "exit_code": 0,
+    "observation": {
+      "endpoint": "http://127.0.0.1:18883/mcp",
+      "observations": {
+        "connection": {
+          "closed": true,
+          "opened": true,
+          "protocolVersion": "2026-07-28"
+        },
+        "listen": {
+          "acknowledged": true,
+          "attempted": true,
+          "closeCause": "graceful",
+          "closed": true,
+          "error": null,
+          "honoredFilters": {},
+          "opened": true,
+          "remainedOpenThroughWindow": false
+        }
+      },
+      "requestedFilters": {
+        "promptsListChanged": true,
+        "resourcesListChanged": true,
+        "toolsListChanged": true
+      },
+      "timeoutsSeconds": {
+        "ack": 2.0,
+        "liveness": 0.35,
+        "total": 5.0
+      }
+    }
+  },
+  "python-client-to-python-no-listen": {
+    "exit_code": 0,
+    "observation": {
+      "endpoint": "http://127.0.0.1:18881/mcp",
+      "observations": {
+        "connection": {
+          "closed": true,
+          "opened": true,
+          "protocolVersion": "2026-07-28"
+        },
+        "listen": {
+          "acknowledged": false,
+          "attempted": true,
+          "closeCause": null,
+          "closed": false,
+          "error": {
+            "code": -32601,
+            "data": "subscriptions/listen",
+            "message": "Method not found",
+            "type": "MCPError"
+          },
+          "honoredFilters": null,
+          "opened": false,
+          "remainedOpenThroughWindow": null
+        }
+      },
+      "requestedFilters": {
+        "promptsListChanged": true,
+        "resourcesListChanged": true,
+        "toolsListChanged": true
+      },
+      "timeoutsSeconds": {
+        "ack": 2.0,
+        "liveness": 0.35,
+        "total": 5.0
+      }
+    }
+  },
+  "python-client-to-typescript-empty-open": {
+    "exit_code": 0,
+    "observation": {
+      "endpoint": "http://127.0.0.1:18882/mcp",
+      "observations": {
+        "connection": {
+          "closed": true,
+          "opened": true,
+          "protocolVersion": "2026-07-28"
+        },
+        "listen": {
+          "acknowledged": true,
+          "attempted": true,
+          "closeCause": null,
+          "closed": true,
+          "error": null,
+          "honoredFilters": {},
+          "opened": true,
+          "remainedOpenThroughWindow": true
+        }
+      },
+      "requestedFilters": {
+        "promptsListChanged": true,
+        "resourcesListChanged": true,
+        "toolsListChanged": true
+      },
+      "timeoutsSeconds": {
+        "ack": 2.0,
+        "liveness": 0.35,
+        "total": 5.0
+      }
+    }
+  },
+  "typescript-client-to-go-empty-immediate": {
+    "exit_code": 0,
+    "observation": {
+      "ack": true,
+      "cleanupError": null,
+      "connected": true,
+      "elapsedMs": 66,
+      "error": null,
+      "honoredFilter": {},
+      "honoredFilterIsEmpty": true,
+      "protocolVersion": "2026-07-28",
+      "requestedFilter": {
+        "promptsListChanged": true,
+        "resourcesListChanged": true,
+        "toolsListChanged": true
+      },
+      "streamLiveness": {
+        "closeCause": "graceful",
+        "observedForMs": 350,
+        "remainedOpen": false
+      },
+      "url": "http://127.0.0.1:18883/mcp"
+    }
+  },
+  "typescript-client-to-python-no-listen": {
+    "exit_code": 0,
+    "observation": {
+      "ack": false,
+      "cleanupError": null,
+      "connected": true,
+      "elapsedMs": 69,
+      "error": {
+        "code": "CLIENT_HTTP_NOT_IMPLEMENTED",
+        "data": {
+          "status": 404,
+          "statusText": "Not Found",
+          "text": "{\"jsonrpc\":\"2.0\",\"id\":\"listen:0\",\"error\":{\"code\":-32601,\"message\":\"Method not found\",\"data\":\"subscriptions/listen\"}}"
+        },
+        "message": "Error POSTing to endpoint: {\"jsonrpc\":\"2.0\",\"id\":\"listen:0\",\"error\":{\"code\":-32601,\"message\":\"Method not found\",\"data\":\"subscriptions/listen\"}}",
+        "name": "SdkHttpError",
+        "status": 404
+      },
+      "honoredFilter": null,
+      "honoredFilterIsEmpty": null,
+      "protocolVersion": "2026-07-28",
+      "requestedFilter": {
+        "promptsListChanged": true,
+        "resourcesListChanged": true,
+        "toolsListChanged": true
+      },
+      "streamLiveness": {
+        "closeCause": null,
+        "observedForMs": 350,
+        "remainedOpen": null
+      },
+      "url": "http://127.0.0.1:18881/mcp"
+    }
+  },
+  "typescript-client-to-typescript-empty-open": {
+    "exit_code": 0,
+    "observation": {
+      "ack": true,
+      "cleanupError": null,
+      "connected": true,
+      "elapsedMs": 427,
+      "error": null,
+      "honoredFilter": {},
+      "honoredFilterIsEmpty": true,
+      "protocolVersion": "2026-07-28",
+      "requestedFilter": {
+        "promptsListChanged": true,
+        "resourcesListChanged": true,
+        "toolsListChanged": true
+      },
+      "streamLiveness": {
+        "closeCause": null,
+        "observedForMs": 350,
+        "remainedOpen": true
+      },
+      "url": "http://127.0.0.1:18882/mcp"
+    }
+  }
+}

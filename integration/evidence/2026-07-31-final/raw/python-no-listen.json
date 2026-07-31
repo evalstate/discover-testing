@@ -1,0 +1,201 @@
+{
+  "command": [
+    "python",
+    "integration/python/no_listen_server.py"
+  ],
+  "discover": {
+    "acknowledged_filter": null,
+    "content_type": "application/json",
+    "eof": false,
+    "first_ack": null,
+    "messages": [
+      {
+        "id": "probe-discover-1",
+        "jsonrpc": "2.0",
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "native-lowlevel-no-listen",
+              "version": "2026-07-28-test"
+            }
+          },
+          "cacheScope": "private",
+          "capabilities": {},
+          "instructions": "This test server intentionally does not implement subscriptions/listen.",
+          "resultType": "complete",
+          "supportedVersions": [
+            "2026-07-28"
+          ],
+          "ttlMs": 0
+        }
+      }
+    ],
+    "method": "server/discover",
+    "observation_window_expired": false,
+    "observed_ms": 3,
+    "reason": "OK",
+    "remains_open": false,
+    "request": {
+      "id": "probe-discover-1",
+      "jsonrpc": "2.0",
+      "method": "server/discover",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/clientCapabilities": {},
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "discover-testing-raw-probe",
+            "version": "1.0.0"
+          },
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+        }
+      }
+    },
+    "request_headers": {
+      "Accept": "application/json, text/event-stream",
+      "Content-Length": "285",
+      "Content-Type": "application/json",
+      "Host": "127.0.0.1:48325",
+      "MCP-Protocol-Version": "2026-07-28",
+      "Mcp-Method": "server/discover",
+      "User-Agent": "discover-testing-raw-probe/1"
+    },
+    "response_body_complete": true,
+    "response_headers": {
+      "content-length": "363",
+      "content-type": "application/json",
+      "date": "Fri, 31 Jul 2026 14:42:38 GMT",
+      "server": "uvicorn"
+    },
+    "status": 200,
+    "terminal_elapsed_ms": 3,
+    "terminal_error": null,
+    "terminal_response": {
+      "id": "probe-discover-1",
+      "jsonrpc": "2.0",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "native-lowlevel-no-listen",
+            "version": "2026-07-28-test"
+          }
+        },
+        "cacheScope": "private",
+        "capabilities": {},
+        "instructions": "This test server intentionally does not implement subscriptions/listen.",
+        "resultType": "complete",
+        "supportedVersions": [
+          "2026-07-28"
+        ],
+        "ttlMs": 0
+      }
+    },
+    "terminal_result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "native-lowlevel-no-listen",
+          "version": "2026-07-28-test"
+        }
+      },
+      "cacheScope": "private",
+      "capabilities": {},
+      "instructions": "This test server intentionally does not implement subscriptions/listen.",
+      "resultType": "complete",
+      "supportedVersions": [
+        "2026-07-28"
+      ],
+      "ttlMs": 0
+    },
+    "url": "http://127.0.0.1:48325/mcp"
+  },
+  "failures": [],
+  "listen": {
+    "acknowledged_filter": null,
+    "content_type": "application/json",
+    "eof": false,
+    "first_ack": null,
+    "messages": [
+      {
+        "error": {
+          "code": -32601,
+          "data": "subscriptions/listen",
+          "message": "Method not found"
+        },
+        "id": "probe-listen-1",
+        "jsonrpc": "2.0"
+      }
+    ],
+    "method": "subscriptions/listen",
+    "observation_window_expired": false,
+    "observed_ms": 1,
+    "reason": "Not Found",
+    "remains_open": false,
+    "request": {
+      "id": "probe-listen-1",
+      "jsonrpc": "2.0",
+      "method": "subscriptions/listen",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/clientCapabilities": {},
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "discover-testing-raw-probe",
+            "version": "1.0.0"
+          },
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+        },
+        "notifications": {
+          "promptsListChanged": true,
+          "resourceSubscriptions": [
+            "file:///not-supported-by-empty-server"
+          ],
+          "resourcesListChanged": true,
+          "toolsListChanged": true
+        }
+      }
+    },
+    "request_headers": {
+      "Accept": "application/json, text/event-stream",
+      "Content-Length": "450",
+      "Content-Type": "application/json",
+      "Host": "127.0.0.1:48325",
+      "MCP-Protocol-Version": "2026-07-28",
+      "Mcp-Method": "subscriptions/listen",
+      "User-Agent": "discover-testing-raw-probe/1"
+    },
+    "response_body_complete": true,
+    "response_headers": {
+      "content-length": "122",
+      "content-type": "application/json",
+      "date": "Fri, 31 Jul 2026 14:42:38 GMT",
+      "server": "uvicorn"
+    },
+    "status": 404,
+    "terminal_elapsed_ms": 1,
+    "terminal_error": {
+      "code": -32601,
+      "data": "subscriptions/listen",
+      "message": "Method not found"
+    },
+    "terminal_response": {
+      "error": {
+        "code": -32601,
+        "data": "subscriptions/listen",
+        "message": "Method not found"
+      },
+      "id": "probe-listen-1",
+      "jsonrpc": "2.0"
+    },
+    "terminal_result": null,
+    "url": "http://127.0.0.1:48325/mcp"
+  },
+  "listen_attempted": true,
+  "name": "python-no-listen",
+  "passed": true,
+  "port": 48325,
+  "process": {
+    "exit_code": -15,
+    "stderr": "",
+    "stdout": ""
+  },
+  "profile": "python-no-listen",
+  "url": "http://127.0.0.1:48325/mcp"
+}

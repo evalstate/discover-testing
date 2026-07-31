@@ -1,0 +1,60 @@
+{
+  "adapters": [
+    {
+      "name": "python-no-listen",
+      "profile": "python-no-listen",
+      "command": [
+        "python",
+        "integration/python/no_listen_server.py"
+      ],
+      "cwd": "/home/evalstate/source/discover-testing",
+      "env": {
+        "PYTHONPATH": "/home/evalstate/reference/python-sdk/src:/home/evalstate/reference/python-sdk/src/mcp-types",
+        "MCP_LOG_LEVEL": "warning"
+      }
+    },
+    {
+      "name": "python-highlevel-default-open",
+      "profile": "python-highlevel-open",
+      "command": [
+        "python",
+        "integration/python/highlevel_default_server.py"
+      ],
+      "cwd": "/home/evalstate/source/discover-testing",
+      "env": {
+        "PYTHONPATH": "/home/evalstate/reference/python-sdk/src:/home/evalstate/reference/python-sdk/src/mcp-types",
+        "MCP_LOG_LEVEL": "warning"
+      }
+    },
+    {
+      "name": "typescript-empty-open",
+      "profile": "ts-empty-open",
+      "command": [
+        "pnpm",
+        "--dir",
+        "integration/typescript",
+        "run",
+        "server"
+      ],
+      "cwd": "/home/evalstate/source/discover-testing",
+      "env": {
+        "HOST": "127.0.0.1",
+        "SSE_KEEPALIVE_MS": "250"
+      }
+    },
+    {
+      "name": "go-empty-immediate",
+      "profile": "go-empty-immediate",
+      "command": [
+        "go",
+        "run",
+        "./cmd/empty-listen-server",
+        "-addr",
+        "{host}:{port}",
+        "-path",
+        "{endpoint}"
+      ],
+      "cwd": "/home/evalstate/source/discover-testing/integration/go"
+    }
+  ]
+}

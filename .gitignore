@@ -1,0 +1,7 @@
+.fast-agent/
+**/__pycache__/
+**/node_modules/
+integration/evidence/*
+!integration/evidence/README.md
+!integration/evidence/2026-07-31-final/
+!integration/evidence/2026-07-31-final/**

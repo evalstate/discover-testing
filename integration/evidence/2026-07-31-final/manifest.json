@@ -1,0 +1,38 @@
+{
+  "date": "2026-07-31",
+  "protocol_release": {
+    "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+    "origin_main": "73763114e511106fc07543f6096b3a814b1a3583",
+    "remote": "https://github.com/modelcontextprotocol/modelcontextprotocol",
+    "tag": "2026-07-28"
+  },
+  "raw_matrix_command": "python integration/run_live_matrix.py --config integration/live-matrix.json --window 1.5 --evidence-dir integration/evidence/2026-07-31-final/raw",
+  "raw_matrix_passed": true,
+  "sdks": {
+    "go": {
+      "commit": "0c004ee48a11d6752eed40b1b7a5cdee58a55acd",
+      "describe": "v1.7.0-2-g0c004ee",
+      "origin_main": "0c004ee48a11d6752eed40b1b7a5cdee58a55acd",
+      "remote": "https://github.com/modelcontextprotocol/go-sdk"
+    },
+    "python": {
+      "commit": "a4f4ccd091138771535e17191123f20b30fda68e",
+      "describe": "v2.0.0-4-ga4f4ccd0",
+      "origin_main": "a4f4ccd091138771535e17191123f20b30fda68e",
+      "remote": "https://github.com/modelcontextprotocol/python-sdk"
+    },
+    "typescript": {
+      "commit": "cc4b41617ce3601b1290d67216ea0b194a3cd9ac",
+      "describe": "@modelcontextprotocol/client@2.0.0",
+      "origin_main": "cc4b41617ce3601b1290d67216ea0b194a3cd9ac",
+      "remote": "https://github.com/modelcontextprotocol/typescript-sdk"
+    }
+  },
+  "toolchains": {
+    "go": "go version go1.26.5 linux/amd64",
+    "node": "v26.4.0",
+    "pnpm": "11.10.0",
+    "python": "3.14.4"
+  },
+  "upstream_refs_verified_at": "2026-07-31T12:51:33.472836+00:00"
+}

@@ -1,0 +1,252 @@
+{
+  "command": [
+    "go",
+    "run",
+    "./cmd/empty-listen-server",
+    "-addr",
+    "127.0.0.1:46595",
+    "-path",
+    "/mcp"
+  ],
+  "discover": {
+    "acknowledged_filter": null,
+    "content_type": "text/event-stream",
+    "eof": false,
+    "first_ack": null,
+    "messages": [
+      {
+        "id": "probe-discover-1",
+        "jsonrpc": "2.0",
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "empty-capabilities-streamable-http",
+              "version": "2026-07-28"
+            }
+          },
+          "cacheScope": "public",
+          "capabilities": {},
+          "resultType": "complete",
+          "supportedVersions": [
+            "2026-07-28",
+            "2025-11-25",
+            "2025-06-18",
+            "2025-03-26",
+            "2024-11-05"
+          ],
+          "ttlMs": 0
+        }
+      }
+    ],
+    "method": "server/discover",
+    "observation_window_expired": false,
+    "observed_ms": 2,
+    "reason": "OK",
+    "remains_open": false,
+    "request": {
+      "id": "probe-discover-1",
+      "jsonrpc": "2.0",
+      "method": "server/discover",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/clientCapabilities": {},
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "discover-testing-raw-probe",
+            "version": "1.0.0"
+          },
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+        }
+      }
+    },
+    "request_headers": {
+      "Accept": "application/json, text/event-stream",
+      "Content-Length": "285",
+      "Content-Type": "application/json",
+      "Host": "127.0.0.1:46595",
+      "MCP-Protocol-Version": "2026-07-28",
+      "Mcp-Method": "server/discover",
+      "User-Agent": "discover-testing-raw-probe/1"
+    },
+    "response_body_complete": true,
+    "response_headers": {
+      "cache-control": "no-cache, no-transform",
+      "connection": "keep-alive",
+      "content-type": "text/event-stream",
+      "date": "Fri, 31 Jul 2026 14:42:43 GMT",
+      "transfer-encoding": "chunked"
+    },
+    "status": 200,
+    "terminal_elapsed_ms": 2,
+    "terminal_error": null,
+    "terminal_response": {
+      "id": "probe-discover-1",
+      "jsonrpc": "2.0",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "empty-capabilities-streamable-http",
+            "version": "2026-07-28"
+          }
+        },
+        "cacheScope": "public",
+        "capabilities": {},
+        "resultType": "complete",
+        "supportedVersions": [
+          "2026-07-28",
+          "2025-11-25",
+          "2025-06-18",
+          "2025-03-26",
+          "2024-11-05"
+        ],
+        "ttlMs": 0
+      }
+    },
+    "terminal_result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "empty-capabilities-streamable-http",
+          "version": "2026-07-28"
+        }
+      },
+      "cacheScope": "public",
+      "capabilities": {},
+      "resultType": "complete",
+      "supportedVersions": [
+        "2026-07-28",
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26",
+        "2024-11-05"
+      ],
+      "ttlMs": 0
+    },
+    "url": "http://127.0.0.1:46595/mcp"
+  },
+  "failures": [],
+  "listen": {
+    "acknowledged_filter": {},
+    "content_type": "text/event-stream",
+    "eof": false,
+    "first_ack": {
+      "jsonrpc": "2.0",
+      "method": "notifications/subscriptions/acknowledged",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/subscriptionId": "probe-listen-1"
+        },
+        "notifications": {}
+      }
+    },
+    "first_ack_elapsed_ms": 1,
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "method": "notifications/subscriptions/acknowledged",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/subscriptionId": "probe-listen-1"
+          },
+          "notifications": {}
+        }
+      },
+      {
+        "id": "probe-listen-1",
+        "jsonrpc": "2.0",
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "empty-capabilities-streamable-http",
+              "version": "2026-07-28"
+            },
+            "io.modelcontextprotocol/subscriptionId": "probe-listen-1"
+          },
+          "resultType": "complete"
+        }
+      }
+    ],
+    "method": "subscriptions/listen",
+    "observation_window_expired": false,
+    "observed_ms": 1,
+    "reason": "OK",
+    "remains_open": false,
+    "request": {
+      "id": "probe-listen-1",
+      "jsonrpc": "2.0",
+      "method": "subscriptions/listen",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/clientCapabilities": {},
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "discover-testing-raw-probe",
+            "version": "1.0.0"
+          },
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+        },
+        "notifications": {
+          "promptsListChanged": true,
+          "resourceSubscriptions": [
+            "file:///not-supported-by-empty-server"
+          ],
+          "resourcesListChanged": true,
+          "toolsListChanged": true
+        }
+      }
+    },
+    "request_headers": {
+      "Accept": "application/json, text/event-stream",
+      "Content-Length": "450",
+      "Content-Type": "application/json",
+      "Host": "127.0.0.1:46595",
+      "MCP-Protocol-Version": "2026-07-28",
+      "Mcp-Method": "subscriptions/listen",
+      "User-Agent": "discover-testing-raw-probe/1"
+    },
+    "response_body_complete": true,
+    "response_headers": {
+      "cache-control": "no-cache, no-transform",
+      "connection": "keep-alive",
+      "content-type": "text/event-stream",
+      "date": "Fri, 31 Jul 2026 14:42:43 GMT",
+      "transfer-encoding": "chunked"
+    },
+    "status": 200,
+    "terminal_elapsed_ms": 1,
+    "terminal_error": null,
+    "terminal_response": {
+      "id": "probe-listen-1",
+      "jsonrpc": "2.0",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "empty-capabilities-streamable-http",
+            "version": "2026-07-28"
+          },
+          "io.modelcontextprotocol/subscriptionId": "probe-listen-1"
+        },
+        "resultType": "complete"
+      }
+    },
+    "terminal_result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "empty-capabilities-streamable-http",
+          "version": "2026-07-28"
+        },
+        "io.modelcontextprotocol/subscriptionId": "probe-listen-1"
+      },
+      "resultType": "complete"
+    },
+    "url": "http://127.0.0.1:46595/mcp"
+  },
+  "listen_attempted": true,
+  "name": "go-empty-immediate",
+  "passed": true,
+  "port": 46595,
+  "process": {
+    "exit_code": -15,
+    "stderr": "",
+    "stdout": "empty-capabilities MCP 2026-07-28 server listening at http://127.0.0.1:46595/mcp\nsubscriptions/listen: acknowledges {} and completes immediately\n"
+  },
+  "profile": "go-empty-immediate",
+  "url": "http://127.0.0.1:46595/mcp"
+}

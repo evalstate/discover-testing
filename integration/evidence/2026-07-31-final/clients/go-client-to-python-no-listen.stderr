@@ -1,0 +1,2 @@
+probe failed: subscriptions/listen was not acknowledged: acknowledgement not received within 500ms
+exit status 1

@@ -1,0 +1,29 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@modelcontextprotocol/client':
+        specifier: link:/home/evalstate/reference/typescript-sdk/packages/client
+        version: link:../../../../reference/typescript-sdk/packages/client
+      '@modelcontextprotocol/node':
+        specifier: link:/home/evalstate/reference/typescript-sdk/packages/middleware/node
+        version: link:../../../../reference/typescript-sdk/packages/middleware/node
+      '@modelcontextprotocol/server':
+        specifier: link:/home/evalstate/reference/typescript-sdk/packages/server
+        version: link:../../../../reference/typescript-sdk/packages/server
+    devDependencies:
+      '@types/node':
+        specifier: link:/home/evalstate/reference/typescript-sdk/node_modules/@types/node
+        version: link:../../../../reference/typescript-sdk/node_modules/@types/node
+      tsx:
+        specifier: link:/home/evalstate/reference/typescript-sdk/node_modules/tsx
+        version: link:../../../../reference/typescript-sdk/node_modules/tsx
+      typescript:
+        specifier: link:/home/evalstate/reference/typescript-sdk/node_modules/typescript
+        version: link:../../../../reference/typescript-sdk/node_modules/typescript
