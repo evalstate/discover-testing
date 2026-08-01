@@ -25,6 +25,138 @@ different protocol states:
 
 The SDKs do not model or surface these states consistently.
 
+## SDK defaults: client behavior and server-author controls
+
+**Evidence basis.** Empty-ack and method-absence outcomes below are linked to
+the live matrix. Capacity, HTTP `403`/`405`, and some control-surface details
+are source-inspected because the final live matrix did not inject those cases.
+
+### `subscriptions/listen` response signals
+
+Each signal is an HTTP, JSON-RPC, or SSE response—or terminal outcome—from one
+`subscriptions/listen` attempt. Client-local cancellation is listed only to
+distinguish termination and is not a server response.
+
+| Response signal | Meaning | Was a subscription established? |
+| --- | --- | --- |
+| `ACK {}` | Method reached; zero notification selectors admitted | **Yes**, but the accepted filter is empty |
+| JSON-RPC `-32603` “Subscription limit reached” | Stock Python/TypeScript pre-ack capacity rejection *(source-inspected; not injected)* | **No** |
+| HTTP `429` or `503` | Endpoint, server, or intermediary overload *(source-inspected; not injected)* | **No ack; do not infer admission** |
+| HTTP `403` | Authorization/origin/policy rejection *(source-inspected; not injected)* | **No ack** |
+| HTTP `404` + JSON-RPC `-32601` | Method unavailable | **No** |
+| HTTP `405` on the listen POST | Endpoint or HTTP routing does not allow the POST *(source-inspected; not injected)* | **No** |
+| Final `SubscriptionsListenResult` | Server ended an admitted subscription gracefully | Subscription is now complete |
+| Response ends without final result | Transport loss or client-local cancellation, depending on who closed it | Not a remote graceful completion |
+
+### Python SDK
+
+#### Python client
+
+| Question | Default behavior |
+| --- | --- |
+| Does it automatically attempt `subscriptions/listen`? | **No automatic path was found.** The application explicitly enters `Client.listen(...)`. The client checks protocol era, not advertised notification capabilities or route availability. |
+| What happens on stock subscription-limit `-32603`? | `Client.listen().__aenter__()` raises `MCPError` before ack. Only that listen route is settled; source does not close the whole client. A post-error follow-up RPC was not live-tested. |
+| What happens on `ACK {}`? | The client opens a `Subscription` whose honored filter is empty. It does **not** drop the connection. It handled both [TypeScript retained-empty](integration/evidence/2026-07-31-final/clients/python-client-to-typescript-empty-open.json) and [Go immediate graceful completion](integration/evidence/2026-07-31-final/clients/python-client-to-go-empty-immediate.json). |
+| What happens on HTTP `403`, `404`, or `405`? | If the body is a valid JSON-RPC error, Python forwards that error to the pending listen. A matching `404/-32601` becomes [`MCPError -32601`](integration/evidence/2026-07-31-final/clients/python-client-to-python-no-listen.json). This transport branch fails the request; it does not explicitly close the whole client. |
+| Other relevant defaults | Ack wait uses the session read timeout. The long-lived result has no normal request timeout. Exiting the context cancels the listen and unregisters its route. |
+
+Sources:
+[Python client facade](https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/client/client.py#L688-L719),
+[listen driver](https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/client/subscriptions.py#L200-L281),
+and
+[HTTP non-2xx handling](https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/client/streamable_http.py#L342-L373).
+
+#### Python server
+
+| Question | Server-author control |
+| --- | --- |
+| Does it automatically switch off listen when nothing is subscribable? | **Low-level:** yes in the sense that no handler is the default, so the route is absent. **High-level `MCPServer`: no**; it always installs `ListenHandler` and the tested fixture acknowledged every requested known selector. |
+| Is there an easy way to reject or discourage traffic? | **Low-level:** omit `on_subscriptions_listen` for `404/-32601`, or supply a custom handler. **High-level:** there is no first-class “disable listen” option; use lower-level composition or outer policy/middleware. |
+| Capacity control | `ListenHandler` defaults to `max_subscriptions=1024` and `max_buffered_events=1024`. At capacity it rejects before ack with JSON-RPC `-32603`. High-level `MCPServer` does not expose those limits directly in its constructor. |
+| Empty acknowledged filter | The stock handler is request-driven and honors every requested known selector, so the live high-level case was non-empty. A true-empty stock Python server case was not live-tested. |
+| Graceful behavior | `ListenHandler.close()` releases streams and lets handlers return final listen results. Client-side response-stream closure is cancellation, not remote graceful completion. |
+| Keepalive | After modern Streamable HTTP commits SSE, Python emits an SSE comment ping every **15 seconds**. This is transport behavior, not a configurable `ListenHandler` option, and it does not apply to stdio. |
+
+Sources:
+[optional low-level handler](https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/server/lowlevel/server.py#L181-L185),
+[high-level installation](https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/server/mcpserver/server.py#L195-L215),
+[modern HTTP SSE keepalive](https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/server/_streamable_http_modern.py#L437-L462),
+and
+[handler limits and lifecycle](https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/server/subscriptions.py#L157-L249).
+
+### TypeScript SDK
+
+#### TypeScript client
+
+| Question | Default behavior |
+| --- | --- |
+| Does it automatically attempt `subscriptions/listen`? | **Not unconditionally.** Explicit `Client.listen(filter)` always tries on a modern connection without capability preflight. Automatic `ClientOptions.listChanged` computes configured handlers ∩ advertised bits and skips the request when that intersection is empty. |
+| What happens on stock subscription-limit `-32603`? | **Explicit:** `listen()` rejects with `ProtocolError(-32603)` before ack. **Automatic:** failure is reported through `onerror`; `connect()` remains successful and no subscription is installed. |
+| What happens on `ACK {}`? | It is accepted and does **not** drop the connection. The client handled [TypeScript retained-empty](integration/evidence/2026-07-31-final/clients/typescript-client-to-typescript-empty-open.json) and [Go immediate graceful completion](integration/evidence/2026-07-31-final/clients/typescript-client-to-go-empty-immediate.json). |
+| What happens on HTTP `403`, `404`, or `405`? | `403` may trigger OAuth scope step-up; otherwise these non-2xx responses become `SdkHttpError`. A valid matching [`404/-32601` was exposed as HTTP-shaped error](integration/evidence/2026-07-31-final/clients/typescript-client-to-python-no-listen.json), not `ProtocolError`. The failed listen does not itself close the transport in this branch. |
+| Other relevant defaults | Ack timeout defaults to 60 seconds unless overridden. Local `close()` aborts the request-scoped stream and also sends `notifications/cancelled`. |
+
+Sources:
+[automatic-listen intersection](https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/client/src/client/client.ts#L1187-L1270),
+[explicit listen](https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/client/src/client/client.ts#L1949-L2078),
+and
+[HTTP error handling](https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/client/src/client/streamableHttp.ts#L1015-L1105).
+
+#### TypeScript server
+
+| Question | Server-author control |
+| --- | --- |
+| Does it automatically switch off listen when nothing is subscribable? | **No.** `createMcpHandler` always installs the listen router. Unsupported selectors narrow to `ACK {}`, but the router still retains the SSE response. |
+| Is there an easy way to reject or discourage traffic? | No first-class route-disable option. Set `maxSubscriptions: 0` to reject all listen admissions with in-band `-32603`, or reject in outer middleware. Advertised notification bits discourage selectors by narrowing the ack; they do not remove the route. |
+| Capacity control | `maxSubscriptions`, default **1024**. Capacity rejection occurs before ack as JSON-RPC `-32603` in an HTTP 200 JSON response. |
+| Empty acknowledged filter | Ack and retained SSE were observed for all three clients. Source inspection additionally shows that bus subscription, keepalive, and open-stream tracking are installed even for `{}`. |
+| Graceful behavior | `handler.close()` / router `closeAll()` sends the final complete result and releases timer, bus subscription, and slot. Default empty admission does not automatically invoke that path. |
+| Keepalive / response mode | Keepalive defaults to **15 seconds**; zero disables it. `responseMode: "json"` does not suppress listen SSE. |
+
+Sources:
+[server options](https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/server/src/server/createMcpHandler.ts#L191-L202),
+[capacity and empty-filter route](https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/server/src/server/listenRouter.ts#L122-L253),
+and
+[graceful close](https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/server/src/server/listenRouter.ts#L169-L202).
+
+### Go SDK
+
+#### Go client
+
+| Question | Default behavior |
+| --- | --- |
+| Does it automatically attempt `subscriptions/listen`? | **Conditionally.** `Connect()` auto-listens when local tool/prompt/resource list-change handlers exist, but does not intersect them with discovered server capabilities. With no such handlers, it does not auto-listen. Modern `ClientSession.Subscribe(uri)` also starts a URI-specific listen. There is no public generic listen handle. |
+| What happens on stock subscription-limit `-32603`? | The Go server has no stock listen-capacity error. Against a remote HTTP 200 JSON-RPC `-32603`, the internal listen call is not awaited, so the failure is not surfaced through `Connect()` or a public subscription handle; source indicates the connection can remain usable. This exact case was not live-tested. |
+| What happens on `ACK {}`? | It does **not** drop the connection. Go handled [TypeScript retained-empty](integration/evidence/2026-07-31-final/clients/go-client-to-typescript-empty-open.json) and [Go immediate completion](integration/evidence/2026-07-31-final/clients/go-client-to-go-empty-immediate.json); a subsequent `tools/list` succeeded in both tests. Ack is observable through middleware, not a public subscription object. |
+| What happens on HTTP `403`, `404`, or `405`? | For a non-discovery listen POST, non-transient non-2xx errors fail the logical connection. `404` is special-cased as `ErrSessionMissing` before JSON-RPC body parsing. In the live 404 case, [`Connect()` returned and the next RPC failed](integration/evidence/2026-07-31-final/clients/go-client-to-python-no-listen.json). `403`/`405` follow the same non-transient connection-failure path unless auth handling intercepts first. |
+| What about HTTP overload? | `429`, `502`, `503`, and `504` are treated as transient `ErrRejected` errors and do not fail the whole connection; however, the listen call is still unawaited, so admission failure is not exposed cleanly. |
+| Other relevant defaults | Session close cancels automatic and URI listens. The SDK has no public ack-wait timeout or generic subscription lifecycle handle. |
+
+Sources:
+[automatic listen](https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/client.go#L318-L355),
+[URI subscribe](https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/client.go#L1373-L1405),
+[unawaited call](https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/transport.go#L251-L267),
+and
+[HTTP connection-failure policy](https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/streamable.go#L2306-L2317).
+
+#### Go server
+
+| Question | Server-author control |
+| --- | --- |
+| Does it automatically switch off listen when nothing is subscribable? | **No route switch-off.** The method is always registered. However, when capability filtering yields `ACK {}`, the stock handler automatically returns a graceful final result instead of retaining the stream. |
+| Is there an easy way to reject or discourage traffic? | No first-class route-disable option. Set `ServerOptions.Capabilities` so unsupported selectors are omitted. Use `AddReceivingMiddleware` for authorization, policy rejection, or a custom capacity guard. |
+| Capacity control | No built-in listen subscription limit was found. Authors must enforce one in middleware or deployment infrastructure. |
+| Empty acknowledged filter | Ack `{}` followed immediately by final `SubscriptionsListenResult`; no retained empty stream. |
+| Non-empty filter | The handler blocks until request cancellation, then returns its final result and removes subscription state. |
+| Graceful behavior / keepalive | Empty completion is explicitly graceful. Whole-server shutdown may race transport closure; there is no TypeScript-style `closeAll()` primitive evidenced here. The listen handler has no listen-specific SSE heartbeat. Separately, optional `ServerOptions.KeepAlive` JSON-RPC pings are off by default and operate at connected-session level rather than as SSE comments. |
+
+Sources:
+[always-registered method](https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/server.go#L1776-L1801),
+[filtering and lifetime](https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/server.go#L1187-L1269),
+[optional session keepalive](https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/server.go#L1393-L1397),
+and
+[receiving middleware](https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/server.go#L1761-L1774).
+
 ### Primary interoperability matrix
 
 The three server columns represent distinct behaviors, not three equivalent

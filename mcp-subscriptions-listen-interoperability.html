@@ -1692,7 +1692,229 @@ li {
       #primary-matrix th:first-child { min-width: 132px; }
       .chart-svg .sub { font-size: 11px; }
       h1 code { font-size: 0.85em; }
+      .sdk-defaults .report-table-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+        border-top: 2px solid var(--color-gray-700);
+      }
+      .sdk-defaults .report-table {
+        width: 100%;
+        min-width: 640px;
+        border-collapse: collapse;
+      }
+      .sdk-defaults .report-table th,
+      .sdk-defaults .report-table td {
+        padding: var(--space-2) var(--space-3);
+        border-bottom: 1px solid var(--color-gray-200);
+        vertical-align: top;
+        text-align: left;
+      }
+      .sdk-defaults .report-table thead th {
+        color: var(--text-muted);
+        background: var(--surface-tint);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .sdk-defaults .report-table tbody th {
+        width: 25%;
+        color: var(--text);
+        font-size: var(--text-sm);
+        font-weight: 650;
+      }
+      .sdk-defaults .report-table td {
+        color: var(--text-soft);
+        font-size: var(--text-sm);
+      }
+      .sdk-defaults .report-table code {
+        overflow-wrap: anywhere;
+      }
+      .sdk-defaults .report-table caption {
+        padding: 0 0 var(--space-2);
+        color: var(--text);
+        font-family: var(--font-serif);
+        font-size: var(--text-lg);
+        font-weight: 600;
+        text-align: left;
+      }
+      .sdk-defaults .source-inspected {
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+      .code-block[data-language] {
+        --syntax-accent: var(--color-clay);
+        position: relative;
+        border-top: 3px solid var(--syntax-accent);
+      }
+      .code-block[data-language="python"] { --syntax-accent: #E4C95B; }
+      .code-block[data-language="typescript"] { --syntax-accent: #75A9D6; }
+      .code-block[data-language="go"] { --syntax-accent: #69C4CC; }
+      .code-block[data-language="shell"] { --syntax-accent: #9FB787; }
+      .code-block[data-language]::before {
+        content: attr(data-language-label);
+        display: block;
+        margin: calc(-1 * var(--space-2)) 0 var(--space-2);
+        color: var(--syntax-accent);
+        font-family: var(--font-sans);
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+        text-transform: uppercase;
+      }
+      .code-block .tok-comment {
+        color: #A8A79F;
+        font-style: italic;
+      }
+      .code-block .tok-keyword {
+        color: #8CB9E0;
+        font-weight: 700;
+      }
+      .code-block .tok-string { color: #B9CE9D; }
+      .code-block .tok-number { color: #E6C77A; }
+      .code-block .tok-call { color: #E4A27F; }
+      .code-block .tok-variable { color: #C5B4DC; }
+      .code-block .tok-operator { color: #CFCCC0; }
+      @media (max-width: 620px) {
+        .sdk-defaults .report-table {
+          min-width: 600px;
+        }
+
+        .numeric-table th[scope="row"],
+        .numeric-table td[data-label] { display: block; }
+        .numeric-table th[scope="row"],
+        .numeric-table td[data-label]::before { margin-bottom: var(--space-1); }
+        .numeric-table td[data-label]::before { display: block; }
+
+        .chart-panel {
+          overflow-x: auto;
+        }
+
+        .chart-panel .flowchart {
+          min-width: 720px;
+        }
+
+        .code-block {
+          padding-inline: var(--space-3);
+          font-size: var(--text-xs);
+        }
+      }
+      @media print {
+        @page {
+          margin: 0.4in;
+        }
+        .page {
+          width: 100%;
+          max-width: none;
+          padding-block: 0;
+        }
+        .numeric-table-wrap,
+        .sdk-defaults .report-table-wrap,
+        .chart-panel {
+          overflow: visible;
+        }
+        .numeric-table,
+        .sdk-defaults .report-table {
+          width: 100%;
+          min-width: 0;
+        }
+        .code-block,
+        .code-block[data-language] {
+          color: #111;
+          background: #fff;
+          border: 1px solid #777;
+          border-top: 3px solid #444;
+          break-inside: avoid;
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        .code-block[data-language]::before {
+          color: #111;
+          border-bottom: 1px solid #bbb;
+        }
+        .code-block .tok-comment { color: #555; }
+        .code-block .tok-keyword { color: #111; }
+        .code-block .tok-string { color: #244B28; }
+        .code-block .tok-number { color: #694B00; }
+        .code-block .tok-call { color: #6A2F1C; }
+        .code-block .tok-variable { color: #4A3262; }
+        .code-block .tok-operator { color: #333; }
+      }
     </style>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll(".numeric-table").forEach((table) => {
+          const headings = Array.from(
+            table.tHead?.rows[0]?.cells ?? [],
+            (cell) => {
+              const copy = cell.cloneNode(true);
+              copy.querySelectorAll("br").forEach((br) => br.replaceWith(" "));
+              return copy.textContent.trim().replace(/\s+/g, " ");
+            }
+          );
+          Array.from(table.tBodies).forEach((body) => {
+            Array.from(body.rows).forEach((row) => {
+              Array.from(row.cells).forEach((cell) => {
+                if (cell.tagName === "TD" && headings[cell.cellIndex]) {
+                  cell.dataset.label = headings[cell.cellIndex];
+                }
+              });
+            });
+          });
+        });
+
+        const keywordSets = {
+          python: new Set("and as assert async await break case class continue def del elif else except False finally for from global if import in is lambda match None nonlocal not or pass raise return True try while with yield".split(" ")),
+          typescript: new Set("as async await break case catch class const continue debugger default delete do else enum export extends false finally for from function get if implements import in instanceof interface let new null of package private protected public readonly return set static super switch this throw true try type typeof undefined var void while with yield".split(" ")),
+          go: new Set("break case chan const continue default defer else fallthrough false for func go goto if import interface map nil package range return select struct switch true type var".split(" ")),
+          shell: new Set("case do done elif else esac fi for function if in then until while".split(" ")),
+          text: new Set("ACK OPEN COMPLETE Proposed true false final response result body advertised acknowledged requested capability ceiling".split(" "))
+        };
+        const tokenMatchers = {
+          python: /#[^\n]*|(?:[rubf]{0,2})(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(?:0[xob][\da-f]+|\d+(?:\.\d+)?)\b|[A-Za-z_]\w*|(?:==|!=|<=|>=|:=|->|\*\*|\/\/|[()[\]{}.,:;+\-*/%<>=|&^~])/gi,
+          typescript: /\/\/[^\n]*|\/\*[\s\S]*?\*\/|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:0x[\da-f]+|\d+(?:\.\d+)?)\b|[A-Za-z_$][\w$]*|(?:===|!==|=>|==|!=|<=|>=|\?\.|\?\?|&&|\|\||\+\+|--|[()[\]{}.,:;+\-*/%<>=!?|&^~])/gi,
+          go: /\/\/[^\n]*|\/\*[\s\S]*?\*\/|`[^`]*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:0x[\da-f]+|\d+(?:\.\d+)?)\b|[A-Za-z_]\w*|(?::=|==|!=|<=|>=|<-|&&|\|\||\+\+|--|[()[\]{}.,:;+\-*/%<>=!|&^])/gi,
+          shell: /#[^\n]*|"(?:\\.|[^"\\])*"|'[^']*'|\$\{?[A-Za-z_]\w*\}?|\b\d+(?:\.\d+)?\b|--?[A-Za-z][\w-]*|[A-Za-z_][\w./-]*|(?:&&|\|\||>>|<<|[(){}[\];|&<>\\=])/gi,
+          text: /\b(?:\d+(?:\.\d+)?|ACK|OPEN|COMPLETE|Proposed|true|false|final|response|result|body|advertised|acknowledged|requested|capability|ceiling)\b|(?:→|⊆|∩|≠|:)/gi
+        };
+        const classifyToken = (token, language, source, end) => {
+          if ((language === "python" || language === "shell") && token.startsWith("#")) return "comment";
+          if ((language === "typescript" || language === "go") && (token.startsWith("//") || token.startsWith("/*"))) return "comment";
+          if (/^(?:[rubf]{0,2})?["'`]/i.test(token)) return "string";
+          if (/^\d|^0[xob]/i.test(token)) return "number";
+          if (language === "shell" && (token.startsWith("$") || token.startsWith("-"))) return "variable";
+          if (keywordSets[language]?.has(token)) return "keyword";
+          if (/^[A-Za-z_$]/.test(token) && source.slice(end).match(/^\s*\(/)) return "call";
+          return /^[A-Za-z_$]/.test(token) ? "" : "operator";
+        };
+        document.querySelectorAll(".code-block[data-language] > code").forEach((code) => {
+          const language = code.parentElement.dataset.language;
+          const matcher = tokenMatchers[language];
+          if (!matcher || code.dataset.highlighted === "true") return;
+          const source = code.textContent;
+          const fragment = document.createDocumentFragment();
+          let cursor = 0;
+          matcher.lastIndex = 0;
+          for (const match of source.matchAll(matcher)) {
+            if (match.index > cursor) fragment.append(document.createTextNode(source.slice(cursor, match.index)));
+            const type = classifyToken(match[0], language, source, match.index + match[0].length);
+            if (type) {
+              const span = document.createElement("span");
+              span.className = `tok-${type}`;
+              span.textContent = match[0];
+              fragment.append(span);
+            } else {
+              fragment.append(document.createTextNode(match[0]));
+            }
+            cursor = match.index + match[0].length;
+          }
+          if (cursor < source.length) fragment.append(document.createTextNode(source.slice(cursor)));
+          code.replaceChildren(fragment);
+          code.dataset.highlighted = "true";
+        });
+      });
+    </script>
   </head>
   <body>
     <main class="page stack" data-gap="lg" data-size="wide">
@@ -1703,6 +1925,290 @@ li {
         <p><strong>Conclusion.</strong> Implementations must not collapse <code>ERR −32601</code>, <code>ACK {} / OPEN</code>, and <code>ACK {} / COMPLETE</code> into one “unsupported” result. TypeScript and Go choose different post-ack lifetimes for an empty filter; MCP 2026-07-28 does not select a conformance winner. Clients should tolerate both while the specification makes availability, discovery/ack consistency, and empty-filter lifetime explicit.</p>
         <p class="caption">Primary sources: <a href="MCP_SUBSCRIPTIONS_LISTEN_INTEROPERABILITY.md">full investigation</a> · <a href="REPORT.md">evidence ledger</a> · <a href="integration/evidence/2026-07-31-final/manifest.json">pinned manifest</a></p>
       </header>
+
+      <section class="section stack sdk-defaults" data-gap="md" id="sdk-defaults">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Defaults Q&amp;A</span>
+            <h2>SDK defaults: clients and server-author controls</h2>
+            <p>Live records are linked beside observed outcomes. Pinned source citations and fuller caveats are in the <a href="MCP_SUBSCRIPTIONS_LISTEN_INTEROPERABILITY.md#sdk-defaults-client-behavior-and-server-author-controls">full Markdown section</a>; unexercised findings are labeled source-inspected.</p>
+          </div>
+        </div>
+
+        <p class="caption"><strong>Signal definition.</strong> Each signal below is an HTTP, JSON-RPC, or SSE response—or a terminal outcome—from a <code>subscriptions/listen</code> attempt. Client-local cancellation is listed only to distinguish termination paths; it is a client action, not a server response.</p>
+
+        <div class="report-table-wrap">
+          <table class="report-table">
+            <caption><code>subscriptions/listen</code> response signals</caption>
+            <thead>
+              <tr>
+                <th scope="col">Response signal</th>
+                <th scope="col">Meaning</th>
+                <th scope="col">Subscription established?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>ACK {}</code></th>
+                <td>Method reached; zero selectors admitted</td>
+                <td><strong>Yes</strong>; the honored filter is empty</td>
+              </tr>
+              <tr>
+                <th scope="row">JSON-RPC <code>−32603</code></th>
+                <td>Stock Python/TypeScript “Subscription limit reached” <span class="source-inspected">(Source-inspected; not injected.)</span></td>
+                <td><strong>No</strong>; rejected before ack</td>
+              </tr>
+              <tr>
+                <th scope="row">HTTP <code>429</code> / <code>503</code></th>
+                <td>Endpoint, server, or intermediary overload—not the stock SDK capacity signal <span class="source-inspected">(Source-inspected; not injected.)</span></td>
+                <td>No ack; do not infer admission</td>
+              </tr>
+              <tr>
+                <th scope="row">HTTP <code>403</code></th>
+                <td>Authorization, origin, or policy rejection <span class="source-inspected">(Source-inspected; not injected.)</span></td>
+                <td>No ack</td>
+              </tr>
+              <tr>
+                <th scope="row">HTTP <code>404</code> + <code>−32601</code></th>
+                <td>Method unavailable</td>
+                <td><strong>No</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">HTTP <code>405</code></th>
+                <td>Listen POST disallowed by endpoint or HTTP routing <span class="source-inspected">(Source-inspected; not injected.)</span></td>
+                <td><strong>No</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Final listen result</th>
+                <td>Server ended an admitted subscription gracefully</td>
+                <td>Subscription is complete</td>
+              </tr>
+              <tr>
+                <th scope="row">End without final result</th>
+                <td>Transport loss or client-local cancellation</td>
+                <td>Not a remote graceful completion</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <section class="stack" data-gap="sm" aria-labelledby="python-defaults">
+          <h3 id="python-defaults">Python SDK</h3>
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <caption>Client defaults</caption>
+              <thead>
+                <tr><th scope="col">Question</th><th scope="col">Default behavior</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Automatic or explicit listen?</th>
+                  <td><strong>Explicit.</strong> The application enters <code>Client.listen(...)</code>; no automatic path was found. Protocol era is checked, not advertised notification capabilities or route availability. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Subscription-limit error?</th>
+                  <td>Stock <code>−32603</code> raises <code>MCPError</code> before ack. The listen settles; source does not close the whole client. Follow-up RPC was not live-tested. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>ACK {}</code> connection effect?</th>
+                  <td>Creates a subscription with an empty honored filter; it does <strong>not</strong> drop the connection. Observed with <a href="integration/evidence/2026-07-31-final/clients/python-client-to-typescript-empty-open.json">TypeScript retained-empty</a> and <a href="integration/evidence/2026-07-31-final/clients/python-client-to-go-empty-immediate.json">Go graceful completion</a>.</td>
+                </tr>
+                <tr>
+                  <th scope="row">HTTP <code>403</code> / <code>404</code> / <code>405</code>?</th>
+                  <td>A valid JSON-RPC error body is forwarded to the pending listen; the live <a href="integration/evidence/2026-07-31-final/clients/python-client-to-python-no-listen.json"><code>404/−32601</code> became <code>MCPError −32601</code></a>. This branch fails the request without explicitly closing the whole client. <code>403</code>/<code>405</code> were source-inspected, not injected.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Timeout and cancellation?</th>
+                  <td>Ack wait uses the session read timeout; the long-lived result has no normal request timeout. Context exit cancels the listen and unregisters its route. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <caption>Server author controls</caption>
+              <thead>
+                <tr><th scope="col">Question</th><th scope="col">Control or default</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Automatically switches off?</th>
+                  <td><strong>Low-level:</strong> no handler is the default, so the route is absent, as <a href="integration/evidence/2026-07-31-final/raw/python-no-listen.json">observed at <code>404/−32601</code></a>. <strong>High-level <code>MCPServer</code>:</strong> no; it always installs <code>ListenHandler</code>. <span class="source-inspected">(High-level installation source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Easy reject or discourage control?</th>
+                  <td><strong>Low-level:</strong> omit <code>on_subscriptions_listen</code> or provide a custom handler. <strong>High-level:</strong> no first-class disable option; use low-level composition or outer policy/middleware. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Capacity?</th>
+                  <td><code>ListenHandler</code> defaults to 1,024 subscriptions and 1,024 buffered events; capacity rejects before ack with JSON-RPC <code>−32603</code>. High-level <code>MCPServer</code> does not expose these limits directly. <span class="source-inspected">(Source-inspected; not HTTP <code>429/503</code>.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Empty lifetime?</th>
+                  <td>The stock handler honors requested known selectors; the live high-level fixture was <a href="integration/evidence/2026-07-31-final/raw/python-highlevel-default-open.json">quiet and non-empty</a>. A true-empty stock Python case was not live-tested.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Graceful close and keepalive?</th>
+                  <td><code>ListenHandler.close()</code> releases streams and permits final results. Client response-stream closure is cancellation, not remote graceful completion. After modern HTTP commits SSE, Python emits a fixed 15-second SSE comment ping; this is transport behavior, not a <code>ListenHandler</code> option. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="caption"><strong>Pinned Python sources:</strong>
+            <a href="https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/client/client.py#L688-L719">client facade</a>;
+            <a href="https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/client/subscriptions.py#L200-L281">listen driver</a>;
+            <a href="https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/client/streamable_http.py#L342-L373">HTTP errors</a>;
+            <a href="https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/server/lowlevel/server.py#L181-L185">optional low-level handler</a>;
+            <a href="https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/server/mcpserver/server.py#L195-L215">high-level installation</a>;
+            <a href="https://github.com/modelcontextprotocol/python-sdk/blob/a4f4ccd091138771535e17191123f20b30fda68e/src/mcp/server/subscriptions.py#L157-L249">limits and lifecycle</a>.
+          </p>
+        </section>
+
+        <section class="stack" data-gap="sm" aria-labelledby="typescript-defaults">
+          <h3 id="typescript-defaults">TypeScript SDK</h3>
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <caption>Client defaults</caption>
+              <thead>
+                <tr><th scope="col">Question</th><th scope="col">Default behavior</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Automatic or explicit listen?</th>
+                  <td><strong>Both, conditionally.</strong> Explicit <code>Client.listen(filter)</code> tries without capability preflight. Automatic <code>ClientOptions.listChanged</code> uses configured handlers ∩ advertised bits and skips an empty intersection. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Subscription-limit error?</th>
+                  <td><strong>Explicit:</strong> <code>listen()</code> rejects with <code>ProtocolError(−32603)</code> before ack. <strong>Automatic:</strong> <code>onerror</code> receives the failure; <code>connect()</code> remains successful and installs no subscription. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>ACK {}</code> connection effect?</th>
+                  <td>Accepted without dropping the connection. Observed with <a href="integration/evidence/2026-07-31-final/clients/typescript-client-to-typescript-empty-open.json">TypeScript retained-empty</a> and <a href="integration/evidence/2026-07-31-final/clients/typescript-client-to-go-empty-immediate.json">Go graceful completion</a>.</td>
+                </tr>
+                <tr>
+                  <th scope="row">HTTP <code>403</code> / <code>404</code> / <code>405</code>?</th>
+                  <td><code>403</code> may trigger OAuth scope step-up; otherwise non-2xx responses become <code>SdkHttpError</code>. The live <a href="integration/evidence/2026-07-31-final/clients/typescript-client-to-python-no-listen.json"><code>404/−32601</code> remained HTTP-shaped</a>, not <code>ProtocolError</code>; this failure does not itself close the transport. <code>403</code>/<code>405</code> were source-inspected.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Timeout and cancellation?</th>
+                  <td>Ack timeout defaults to 60 seconds. Local <code>close()</code> aborts the request stream and sends <code>notifications/cancelled</code>. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <caption>Server author controls</caption>
+              <thead>
+                <tr><th scope="col">Question</th><th scope="col">Control or default</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Automatically switches off?</th>
+                  <td><strong>No.</strong> <code>createMcpHandler</code> always installs listen. Unsupported selectors narrow to <code>ACK {}</code>, and the router retains the SSE response. <a href="integration/evidence/2026-07-31-final/raw/typescript-empty-open.json">Retained-empty observed.</a></td>
+                </tr>
+                <tr>
+                  <th scope="row">Easy reject or discourage control?</th>
+                  <td>No first-class route disable. <code>maxSubscriptions: 0</code> rejects all admissions with in-band <code>−32603</code>; outer middleware can reject. Advertised bits narrow the ack but do not remove the route. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Capacity?</th>
+                  <td><code>maxSubscriptions</code> defaults to 1,024. Rejection is pre-ack JSON-RPC <code>−32603</code> in an HTTP 200 JSON response—not HTTP <code>429/503</code> overload. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Empty lifetime?</th>
+                  <td>Ack and retained SSE were <a href="integration/evidence/2026-07-31-final/raw/typescript-empty-open.json">observed on the wire</a>. Source inspection additionally shows that bus subscription, keepalive, and open-stream tracking are installed even for <code>{}</code>. <span class="source-inspected">(Source-inspected resource detail.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Graceful close and keepalive?</th>
+                  <td><code>handler.close()</code> / <code>closeAll()</code> sends the final result and releases resources; empty admission does not auto-close. Keepalive defaults to 15 seconds; zero disables it. <code>responseMode: "json"</code> does not suppress listen SSE. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="caption"><strong>Pinned TypeScript sources:</strong>
+            <a href="https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/client/src/client/client.ts#L1187-L1270">automatic listen</a>;
+            <a href="https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/client/src/client/client.ts#L1949-L2078">explicit listen</a>;
+            <a href="https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/client/src/client/streamableHttp.ts#L1015-L1105">HTTP errors</a>;
+            <a href="https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/server/src/server/createMcpHandler.ts#L191-L202">server options</a>;
+            <a href="https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/server/src/server/listenRouter.ts#L122-L253">capacity and empty route</a>;
+            <a href="https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/server/src/server/listenRouter.ts#L169-L202">graceful close</a>.
+          </p>
+        </section>
+
+        <section class="stack" data-gap="sm" aria-labelledby="go-defaults">
+          <h3 id="go-defaults">Go SDK</h3>
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <caption>Client defaults</caption>
+              <thead>
+                <tr><th scope="col">Question</th><th scope="col">Default behavior</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Automatic or explicit listen?</th>
+                  <td><strong>Conditionally automatic.</strong> <code>Connect()</code> auto-listens when local list-change handlers exist, without intersecting server capabilities; no handlers means no auto-listen. <code>Subscribe(uri)</code> also starts a URI listen. There is no public generic listen handle. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Subscription-limit error?</th>
+                  <td>Go has no stock server limit error. A remote HTTP 200 JSON-RPC <code>−32603</code> goes to an unawaited internal listen call, so it is not surfaced by <code>Connect()</code> or a public handle; source indicates the connection can remain usable. <span class="source-inspected">(Not live-tested.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>ACK {}</code> connection effect?</th>
+                  <td>Does <strong>not</strong> drop the connection. Follow-up <code>tools/list</code> succeeded after <a href="integration/evidence/2026-07-31-final/clients/go-client-to-typescript-empty-open.json">TypeScript retained-empty</a> and <a href="integration/evidence/2026-07-31-final/clients/go-client-to-go-empty-immediate.json">Go immediate completion</a>.</td>
+                </tr>
+                <tr>
+                  <th scope="row">HTTP <code>403</code> / <code>404</code> / <code>405</code>?</th>
+                  <td>Non-transient errors fail the logical connection unless auth intercepts first; <code>404</code> becomes <code>ErrSessionMissing</code> before body parsing. Live: <a href="integration/evidence/2026-07-31-final/clients/go-client-to-python-no-listen.json"><code>Connect()</code> returned, then the next RPC failed</a>. By contrast, overload <code>429/502/503/504</code> is transient <code>ErrRejected</code> and does not fail the whole connection, though the unawaited listen hides admission failure. <span class="source-inspected">(<code>403/405</code> and overload source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Timeout and cancellation?</th>
+                  <td>Session close cancels automatic and URI listens. There is no public ack-wait timeout or generic subscription lifecycle handle. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <caption>Server author controls</caption>
+              <thead>
+                <tr><th scope="col">Question</th><th scope="col">Control or default</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Automatically switches off?</th>
+                  <td><strong>No route switch-off.</strong> Listen is always registered. When filtering yields <code>ACK {}</code>, however, the stock handler automatically returns a graceful final result. <a href="integration/evidence/2026-07-31-final/raw/go-empty-immediate.json">Immediate completion observed.</a></td>
+                </tr>
+                <tr>
+                  <th scope="row">Easy reject or discourage control?</th>
+                  <td>No first-class disable option. Use <code>ServerOptions.Capabilities</code> to omit unsupported selectors and <code>AddReceivingMiddleware</code> for policy rejection or a custom capacity guard. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Capacity?</th>
+                  <td>No built-in listen-subscription limit was found; enforce one in middleware or deployment infrastructure. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Empty lifetime?</th>
+                  <td><code>ACK {}</code> is followed immediately by final <code>SubscriptionsListenResult</code>; no empty stream is retained. <a href="integration/evidence/2026-07-31-final/raw/go-empty-immediate.json">Observed on the wire.</a></td>
+                </tr>
+                <tr>
+                  <th scope="row">Graceful close and keepalive?</th>
+                  <td>Empty completion is graceful. A non-empty handler waits for request cancellation, then returns its final result and removes state. Whole-server shutdown may race transport closure; no <code>closeAll()</code> equivalent or listen-specific SSE heartbeat was found. Separately, optional session-level <code>ServerOptions.KeepAlive</code> JSON-RPC pings are off by default. <span class="source-inspected">(Source-inspected.)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="caption"><strong>Pinned Go sources:</strong>
+            <a href="https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/client.go#L318-L355">automatic listen</a>;
+            <a href="https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/client.go#L1373-L1405">URI subscribe</a>;
+            <a href="https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/transport.go#L251-L267">unawaited call</a>;
+            <a href="https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/streamable.go#L2306-L2317">HTTP failure policy</a>;
+            <a href="https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/server.go#L1776-L1801">registered method</a>;
+            <a href="https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/server.go#L1187-L1269">filtering and lifetime</a>;
+            <a href="https://github.com/modelcontextprotocol/go-sdk/blob/0c004ee48a11d6752eed40b1b7a5cdee58a55acd/mcp/server.go#L1761-L1774">receiving middleware</a>.
+          </p>
+        </section>
+      </section>
 
       <section class="section stack" data-gap="md" id="primary-matrix">
         <div class="section-head">
@@ -1875,7 +2381,7 @@ li {
             </tbody>
           </table>
         </div>
-        <div class="code-block" data-wrap="true"><code>reusable HTTP socket ≠ incomplete subscription response body
+        <div class="code-block" data-language="text" data-language-label="Lifecycle notation" data-wrap="true"><code>reusable HTTP socket ≠ incomplete subscription response body
 raw_matrix_passed: true ≠ conformance verdict
 OPEN at 1.5 s or 350 ms ≠ proven indefinite retention</code></div>
         <p>The raw runner’s pass means each fixture matched its predeclared SDK profile. It does not mean the profiles agree or that any ambiguous empty-lifetime policy is more conformant.</p>
@@ -1938,7 +2444,7 @@ OPEN at 1.5 s or 350 ms ≠ proven indefinite retention</code></div>
           </div>
         </div>
         <h3>Python low-level: omission removes the route</h3>
-        <div class="code-block" data-wrap="true"><code>on_subscriptions_listen: Callable[...] | None = None
+        <div class="code-block" data-language="python" data-language-label="Python" data-wrap="true"><code>on_subscriptions_listen: Callable[...] | None = None
 
 _spec_requests = [
     ("subscriptions/listen", Params, on_subscriptions_listen),
@@ -1951,7 +2457,7 @@ self._request_handlers.update(
         <p class="caption">Pinned <code>python-sdk/src/mcp/server/lowlevel/server.py</code>, lines 181–185 and 446–462. <a href="MCP_SUBSCRIPTIONS_LISTEN_INTEROPERABILITY.md#62-python-low-level-route-absence-is-explicit">Analysis</a>.</p>
 
         <h3>Python high-level: requested known selectors are echoed</h3>
-        <div class="code-block" data-wrap="true"><code>return SubscriptionFilter(
+        <div class="code-block" data-language="python" data-language-label="Python" data-wrap="true"><code>return SubscriptionFilter(
     tools_list_changed=True if requested.tools_list_changed else None,
     prompts_list_changed=True if requested.prompts_list_changed else None,
     resources_list_changed=True if requested.resources_list_changed else None,
@@ -1962,7 +2468,7 @@ self._request_handlers.update(
         <p class="caption">Pinned <code>python-sdk/src/mcp/server/subscriptions.py</code>, lines 141–154. This is why high-level Python is a quiet non-empty control.</p>
 
         <h3>TypeScript: retained resources follow <code>ACK {}</code></h3>
-        <div class="code-block" data-wrap="true"><code>start(streamController) {
+        <div class="code-block" data-language="typescript" data-language-label="TypeScript" data-wrap="true"><code>start(streamController) {
     controller = streamController;
     writeNotification(ack.method, ack.params); // Ack is first.
     unsubscribe = bus.subscribe(/* filtered delivery */);
@@ -1973,7 +2479,7 @@ self._request_handlers.update(
         <p class="caption">Pinned <code>typescript-sdk/packages/server/src/server/listenRouter.ts</code>, lines 204–225. The test-only 250 ms keepalive changes comment frequency, not this branch.</p>
 
         <h3>Go: only a non-empty admitted subset blocks</h3>
-        <div class="code-block" data-wrap="true"><code>if err := req.Session.notifySubscriptionAcked(ctx, ackParams); err != nil {
+        <div class="code-block" data-language="go" data-language-label="Go" data-wrap="true"><code>if err := req.Session.notifySubscriptionAcked(ctx, ackParams); err != nil {
     return nil, err
 }
 if len(allowed.ResourceSubscriptions) &gt; 0 ||
@@ -2004,14 +2510,14 @@ return &amp;SubscriptionsListenResult{Meta: subscriptionMeta}, nil
           </table>
         </div>
         <h3>TypeScript transport classification</h3>
-        <div class="code-block" data-wrap="true"><code>if (response.status === 400 &amp;&amp;
+        <div class="code-block" data-language="typescript" data-language-label="TypeScript" data-wrap="true"><code>if (response.status === 400 &amp;&amp;
     this._isModernEnvelopedRequest(message)) {
     // Matching JSON-RPC error enters protocol path.
 }
 throw new SdkHttpError(/* status, text */);
 // REPORT: valid 404 / −32601 reaches generic HTTP handling.</code></div>
         <h3>Go admission race</h3>
-        <div class="code-block" data-wrap="true"><code>call := conn.Call(ctx, method, params)
+        <div class="code-block" data-language="go" data-language-label="Go" data-wrap="true"><code>call := conn.Call(ctx, method, params)
 // REPORT: AsyncCall is created; its listen result is not awaited here.
 go func() {
     &lt;-ctx.Done()
@@ -2054,7 +2560,7 @@ go func() {
         <div class="section-head">
           <div><span class="eyebrow">Recommended changes</span><h2>Proposed specification and SDK remedies</h2><p>Everything in this section is proposed future behavior unless described as current.</p></div>
         </div>
-        <div class="code-block" data-wrap="true"><code>Proposed admission invariant:
+        <div class="code-block" data-language="text" data-language-label="Protocol sketch" data-wrap="true"><code>Proposed admission invariant:
 acknowledged ⊆ requested ∩ advertised capability ceiling
 
 Proposed empty lifecycle:
@@ -2104,12 +2610,12 @@ ACK {} → final complete result → response body complete</code></div>
       <section class="section stack" data-gap="md">
         <div class="section-head"><div><span class="eyebrow">Reproduction</span><h2>Replay raw evidence and validate adapters</h2></div></div>
         <h3>Raw server matrix</h3>
-        <div class="code-block" data-kind="command" data-wrap="true"><code>python integration/run_live_matrix.py \
+        <div class="code-block" data-kind="command" data-language="shell" data-language-label="Shell" data-wrap="true"><code>python integration/run_live_matrix.py \
   --config integration/live-matrix.json \
   --window 1.5 \
   --evidence-dir integration/evidence/2026-07-31-final/raw</code></div>
         <h3>Adapter validation</h3>
-        <div class="code-block" data-kind="command" data-wrap="true"><code>PYTHONPATH="$HOME/reference/python-sdk/src:$HOME/reference/python-sdk/src/mcp-types" \
+        <div class="code-block" data-kind="command" data-language="shell" data-language-label="Shell" data-wrap="true"><code>PYTHONPATH="$HOME/reference/python-sdk/src:$HOME/reference/python-sdk/src/mcp-types" \
   python -m py_compile \
     integration/python/*.py integration/shared/*.py integration/run_live_matrix.py
 

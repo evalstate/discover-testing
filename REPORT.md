@@ -4,6 +4,9 @@
 **Investigation date:** 2026-07-31  
 **Method:** code inspection plus live Streamable HTTP integration tests
 
+For the short, question-by-question client and server defaults, see
+[SDK defaults: client behavior and server-author controls](MCP_SUBSCRIPTIONS_LISTEN_INTEROPERABILITY.md#sdk-defaults-client-behavior-and-server-author-controls).
+
 ## Executive answer
 
 There are two different conditions that are easy to call “subscriptions are
